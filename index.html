@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>考研需求调研问卷</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans SC',sans-serif;background:linear-gradient(165deg,#FFF8F5 0%,#FFF0EA 50%,#F9F4F1 100%);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+.tab-bar{display:flex;background:#fff;border-bottom:1px solid #F0E6E0;position:sticky;top:0;z-index:100}
+.tab-btn{flex:1;padding:12px 0;background:none;border:none;cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:14px;font-weight:500;color:#8A7A72;border-bottom:2.5px solid transparent;transition:all .2s}
+.tab-btn.active{font-weight:700;color:#E8553A;border-bottom-color:#E8553A}
+
+.page{display:none;min-height:calc(100vh - 49px)}
+.page.active{display:flex;flex-direction:column}
+
+.survey-wrap{padding:20px 16px;max-width:520px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column}
+.admin-wrap{padding:20px 16px;max-width:600px;margin:0 auto;width:100%}
+
+.progress-bg{height:6px;border-radius:3px;background:#F0E6E0;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#E8553A,#F2845C);transition:width .4s cubic-bezier(.4,0,.2,1)}
+.progress-info{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#8A7A72}
+
+.card{background:#fff;border-radius:16px;padding:28px 22px;box-shadow:0 2px 20px rgba(45,35,32,.06);flex:1;display:flex;flex-direction:column}
+.q-tag{background:rgba(232,85,58,.08);color:#E8553A;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.q-req{color:#E8553A;margin-left:4px}
+.q-title{font-size:17px;font-weight:600;color:#2D2320;line-height:1.55;margin:10px 0 20px}
+
+.opt-list{display:flex;flex-direction:column;gap:10px}
+.opt-btn{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:12px;border:1.5px solid #F0E6E0;background:#FEFCFB;cursor:pointer;font-size:14px;color:#2D2320;font-weight:500;font-family:'Noto Sans SC',sans-serif;text-align:left;width:100%;transition:all .18s}
+.opt-btn:active{transform:scale(.97)}
+.opt-btn.selected{border-color:#E8553A;background:rgba(232,85,58,.03);color:#E8553A;font-weight:600}
+.opt-btn.disabled{opacity:.45;pointer-events:none}
+
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid #D4C8C2;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.radio.on{border-color:#E8553A}
+.radio-dot{width:8px;height:8px;border-radius:50%;background:#E8553A}
+.chk{width:18px;height:18px;border-radius:5px;border:2px solid #D4C8C2;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;color:#fff;font-size:11px}
+.chk.on{background:#E8553A;border-color:#E8553A}
+
+.hint{font-size:12px;color:#8A7A72;margin-top:4px}
+textarea{width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid #F0E6E0;font-size:14px;font-family:'Noto Sans SC',sans-serif;resize:vertical;color:#2D2320;background:#FEFCFB;line-height:1.6}
+textarea:focus{border-color:#E8553A;outline:none}
+
+.nav-row{display:flex;gap:12px;margin-top:20px}
+.btn{padding:12px 22px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Noto Sans SC',sans-serif;border:none;transition:all .15s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(135deg,#E8553A,#D44A32);color:#fff;box-shadow:0 4px 14px rgba(232,85,58,.2)}
+.btn-outline{background:#fff;color:#8A7A72;border:1.5px solid #F0E6E0}
+.btn-danger{background:#c44;color:#fff;border:none}
+
+.success-card{background:#fff;border-radius:20px;padding:44px 28px;text-align:center;box-shadow:0 4px 24px rgba(45,35,32,.08);max-width:360px;width:100%;animation:fadeUp .5s ease}
+
+/* Admin */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:14px;padding:16px 12px;text-align:center;box-shadow:0 2px 12px rgba(45,35,32,.05)}
+.stat-icon{font-size:22px;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:700;color:#2D2320}
+.stat-label{font-size:11px;color:#8A7A72;margin-top:2px}
+
+.action-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.q-selector{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(45,35,32,.05);margin-bottom:16px}
+.q-pills{display:flex;flex-wrap:wrap;gap:6px}
+.q-pill{padding:5px 10px;border-radius:8px;border:1.5px solid #F0E6E0;background:#fff;color:#8A7A72;font-size:12px;font-weight:600;cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .15s}
+.q-pill.active{border-color:#E8553A;background:rgba(232,85,58,.07);color:#E8553A}
+
+.chart-card{background:#fff;border-radius:14px;padding:20px 18px;box-shadow:0 2px 12px rgba(45,35,32,.05);margin-bottom:16px}
+.bar-row{margin-bottom:14px}
+.bar-head{display:flex;justify-content:space-between;margin-bottom:5px}
+.bar-label{font-size:13px;color:#2D2320;font-weight:500;flex:1;margin-right:8px}
+.bar-val{font-size:13px;font-weight:700;white-space:nowrap}
+.bar-bg{height:10px;border-radius:5px;background:#F5EFEB;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+.text-answer{background:#FBF7F5;border-radius:10px;padding:12px 14px;border-left:3px solid;margin-bottom:10px}
+.record-card{background:#FBF7F5;border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .15s;border:1.5px solid transparent;margin-bottom:10px}
+.record-card.expanded{border-color:#E8553A}
+.record-detail{margin-top:12px;padding-top:12px;border-top:1px solid #F0E6E0}
+
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 49px);padding:24px}
+.login-card{background:#fff;border-radius:20px;padding:40px 28px;box-shadow:0 4px 24px rgba(45,35,32,.08);max-width:340px;width:100%;text-align:center}
+.login-input{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid #F0E6E0;font-size:14px;font-family:'Noto Sans SC',sans-serif;color:#2D2320;background:#FEFCFB;transition:border-color .2s;margin-bottom:16px}
+.login-input:focus{border-color:#E8553A;outline:none}
+.login-input.error{border-color:#e44}
+
+.records-list{max-height:500px;overflow-y:auto}
+.empty{text-align:center;padding:32px;color:#8A7A72;font-size:13px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('survey')">📝 填写问卷</button>
+  <button class="tab-btn" onclick="switchTab('admin')">🔒 数据后台</button>
+</div>
+
+<!-- Survey Page -->
+<div id="page-survey" class="page active survey-wrap"></div>
+
+<!-- Login Page -->
+<div id="page-login" class="page login-wrap"></div>
+
+<!-- Admin Page -->
+<div id="page-admin" class="page admin-wrap"></div>
+
+<script>
+// ============ CONFIG ============
+const SUPABASE_URL = "https://xunydtspebfspgcyafua.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1bnlkdHNwZWJmc3BnY3lhZnVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0NTAyNDcsImV4cCI6MjA5MDAyNjI0N30.njHfR2TKZSiuheKo7cOYP7bpSJcbcEL5jQHteBD6_lw";
+const ADMIN_PASS = "kaoyan2026";
+const COLORS = ["#E8553A","#F2845C","#F7B267","#63B995","#3E8E7E","#7C5CFC","#C77DFF","#5EAFC6","#FF6B8A","#A0D468"];
+
+// ============ QUESTIONS ============
+const QS = [
+  {id:"Q1",sec:"基本信息",label:"你目前的考研状态？",type:"single",req:true,opts:["正在备考","计划考研但还没开始","已上岸或已结束"],show:()=>true},
+  {id:"Q2",sec:"基本信息",label:"你的年级？",type:"single",req:true,opts:["大一","大二","大三","大四","研究生"],show:()=>true},
+  {id:"Q3",sec:"学习搭子匹配",label:"你希望你的考研搭子和你是什么关系？",type:"single",req:true,opts:["同专业同目标院校","同专业不同目标院校","不同专业但作息相近","无所谓只要能互相监督"],show:()=>true},
+  {id:"Q4",sec:"学习搭子匹配",label:"你最看重搭子的什么特质？（限选3项）",type:"multi",req:true,max:3,opts:["自律能力强","备考节奏和我接近","愿意主动交流","目标感强不容易放弃","能分享资料和信息"],show:()=>true},
+  {id:"Q5",sec:"学习搭子匹配",label:"你理想的搭子小组人数是？",type:"single",req:true,opts:["1对1","3-5人小组","5-10人","无所谓"],show:()=>true},
+  {id:"Q6",sec:"资料分享",label:"你获取考研资料的主要渠道？",type:"multi",req:true,opts:["自己搜集","学长学姐传的","考研群里别人分享的","付费买的","机构发的"],show:()=>true},
+  {id:"Q7",sec:"资料分享",label:"你觉得现在找资料最大的问题是？",type:"multi",req:true,opts:["不知道哪些资料靠谱","资料太散找起来费时间","缺少针对我目标院校的资料","好资料都要付费","没什么问题"],show:()=>true},
+  {id:"Q8",sec:"资料分享",label:"如果有一个按院校和专业分区的资料共享平台，你会用吗？",type:"single",req:true,opts:["一定会用","看内容质量再说","不太需要"],show:()=>true},
+  {id:"Q9",sec:"打卡与复盘",label:"你目前有每日打卡的习惯吗？",type:"single",req:true,opts:["有，能坚持","试过，坚持不下来","没有"],show:a=>a.Q1==="正在备考"},
+  {id:"Q10",sec:"打卡与复盘",label:"你觉得现有打卡方式最大的问题是？",type:"multi",req:true,opts:["没人监督没动力","打卡太机械没意义","容易忘就断了","看不到实际学习效果"],show:a=>a.Q1==="正在备考"},
+  {id:"Q11",sec:"早期需求",label:"你目前最需要什么帮助？",type:"multi",req:true,opts:["择校择专业指导","一份清晰的备考时间线","找到一起开始的同伴","了解目标院校的真实考试难度和上岸率"],show:a=>a.Q1==="计划考研但还没开始"},
+  {id:"Q12",sec:"早期需求",label:"如果有已上岸的学长带你做备考规划，你有兴趣吗？",type:"single",req:true,opts:["非常有兴趣","看具体内容再说","不需要"],show:a=>a.Q1==="计划考研但还没开始"},
+  {id:"Q13",sec:"经验分享",label:"你愿意分享自己的考研经验给学弟学妹吗？",type:"single",req:true,opts:["愿意，免费就行","愿意，希望有一定报酬","不太愿意"],show:a=>a.Q1==="已上岸或已结束"},
+  {id:"Q14",sec:"经验分享",label:"你更愿意用什么形式分享？",type:"multi",req:true,opts:["写一篇图文经验帖","一对一语音或文字咨询","在小组里定期答疑","录一段视频经验分享"],show:a=>a.Q1==="已上岸或已结束"},
+  {id:"Q15",sec:"付费意愿",label:"以下哪些服务你觉得值得付费？",type:"multi",req:true,opts:["一对一学长咨询","目标院校专属资料包","高质量匹配的学习搭子","个性化备考计划生成","都不值得"],show:()=>true},
+  {id:"Q16",sec:"付费意愿",label:"你更倾向哪种付费方式？",type:"single",req:true,opts:["按次付费（单次咨询）","包月会员解锁全部功能","只接受完全免费"],show:()=>true},
+  {id:"Q17",sec:"基本信息",label:"你的性别？",type:"single",req:true,opts:["男","女"],show:()=>true},
+  {id:"Q18",sec:"补充",label:"还有什么建议或想法？（选填）",type:"text",req:false,show:()=>true},
+];
+
+// ============ STATE ============
+let answers = {};
+let curIdx = 0;
+let adminAuthed = false;
+let allResponses = [];
+let selectedQ = "Q1";
+let expandedRecord = null;
+
+// ============ SUPABASE API ============
+async function dbInsert(data) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/responses", {
+    method: "POST",
+    headers: {"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Prefer":"return=minimal"},
+    body: JSON.stringify({data})
+  });
+  return res.ok;
+}
+
+async function dbFetch() {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/responses?select=*&order=created_at.desc", {
+    headers: {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
+  });
+  if (!res.ok) return [];
+  return await res.json();
+}
+
+async function dbClear() {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/responses?id=gt.0", {
+    method: "DELETE",
+    headers: {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
+  });
+  return res.ok;
+}
+
+// ============ TAB SWITCHING ============
+function switchTab(tab) {
+  if (tab === 'admin' && !adminAuthed) tab = 'login';
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i === (tab==='survey'?0:1)));
+  document.getElementById('page-survey').classList.toggle('active', tab==='survey');
+  document.getElementById('page-login').classList.toggle('active', tab==='login');
+  document.getElementById('page-admin').classList.toggle('active', tab==='admin');
+
+  if (tab === 'survey') renderSurvey();
+  else if (tab === 'login') renderLogin();
+  else loadAdmin();
+}
+
+// ============ SURVEY ============
+function getVisible() { return QS.filter(q => q.show(answers)); }
+
+function canProceed() {
+  const vis = getVisible();
+  const cur = vis[curIdx];
+  if (!cur) return false;
+  if (!cur.req) return true;
+  const v = answers[cur.id];
+  if (cur.type === 'multi') return v && v.length > 0;
+  if (cur.type === 'text') return true;
+  return !!v;
+}
+
+function renderSurvey() {
+  const vis = getVisible();
+  const cur = vis[curIdx];
+  if (!cur) return;
+  const pct = vis.length > 0 ? (curIdx / vis.length) * 100 : 0;
+  const isLast = curIdx === vis.length - 1;
+
+  let optHtml = '';
+  if (cur.type === 'single') {
+    optHtml = '<div class="opt-list">' + cur.opts.map(o => {
+      const sel = answers[cur.id] === o;
+      return `<button class="opt-btn${sel?' selected':''}" onclick="pickSingle('${cur.id}','${o.replace(/'/g,"\\'")}')">
+        <span class="radio${sel?' on':''}">${sel?'<span class="radio-dot"></span>':''}</span>
+        <span style="flex:1">${o}</span>
+      </button>`;
+    }).join('') + '</div>';
+  } else if (cur.type === 'multi') {
+    const arr = answers[cur.id] || [];
+    optHtml = '<div class="opt-list">' + cur.opts.map(o => {
+      const sel = arr.includes(o);
+      const dis = !sel && cur.max && arr.length >= cur.max;
+      return `<button class="opt-btn${sel?' selected':''}${dis?' disabled':''}" onclick="pickMulti('${cur.id}','${o.replace(/'/g,"\\'")}',${cur.max||0})">
+        <span class="chk${sel?' on':''}">${sel?'✓':''}</span>
+        <span style="flex:1">${o}</span>
+      </button>`;
+    }).join('') + '</div>' + (cur.max ? `<p class="hint">已选 ${arr.length}/${cur.max}</p>` : '');
+  } else {
+    optHtml = `<textarea id="textInput" rows="4" placeholder="请输入你的想法..." oninput="answers['${cur.id}']=this.value">${answers[cur.id]||''}</textarea>`;
+  }
+
+  document.getElementById('page-survey').innerHTML = `
+    <div style="margin-bottom:20px">
+      <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-info"><span>${cur.sec}</span><span>${curIdx+1}/${vis.length}</span></div>
+    </div>
+    <div class="card">
+      <div><span class="q-tag">${cur.id}</span>${cur.req?'<span class="q-req">*</span>':''}</div>
+      <div class="q-title">${cur.label}</div>
+      ${optHtml}
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goPrev()" ${curIdx===0?'disabled style="opacity:.35;pointer-events:none"':''}>← 上一题</button>
+      <button class="btn btn-primary" onclick="goNext()" style="flex:1">${isLast?'提交问卷 🎉':'下一题 →'}</button>
+    </div>
+  `;
+}
+
+function pickSingle(id, val) { answers[id] = val; renderSurvey(); }
+function pickMulti(id, val, max) {
+  const arr = answers[id] || [];
+  if (arr.includes(val)) answers[id] = arr.filter(x => x !== val);
+  else if (!max || arr.length < max) answers[id] = [...arr, val];
+  renderSurvey();
+}
+
+function goPrev() { if (curIdx > 0) { curIdx--; renderSurvey(); } }
+function goNext() {
+  const vis = getVisible();
+  const cur = vis[curIdx];
+  if (!canProceed() && cur.req && cur.type !== 'text') return;
+  if (curIdx < vis.length - 1) { curIdx++; renderSurvey(); }
+  else submitSurvey();
+}
+
+async function submitSurvey() {
+  const el = document.getElementById('page-survey');
+  el.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;flex:1"><div style="text-align:center;color:#8A7A72">提交中...</div></div>';
+  const ok = await dbInsert(answers);
+  if (ok) {
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;flex:1">
+        <div class="success-card">
+          <div style="font-size:56px;margin-bottom:16px">🎉</div>
+          <h2 style="font-size:22px;font-weight:700;color:#2D2320;margin-bottom:8px">提交成功！</h2>
+          <p style="color:#8A7A72;font-size:14px;line-height:1.6">感谢你的参与，你的反馈已记录。</p>
+          <button class="btn btn-primary" style="margin-top:24px;width:100%" onclick="resetSurvey()">再填一份</button>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;flex:1">
+        <div class="success-card">
+          <div style="font-size:56px;margin-bottom:16px">😥</div>
+          <h2 style="font-size:22px;font-weight:700;color:#2D2320;margin-bottom:8px">提交失败</h2>
+          <p style="color:#8A7A72;font-size:14px;line-height:1.6">网络出了问题，请稍后重试。</p>
+          <button class="btn btn-primary" style="margin-top:24px;width:100%" onclick="renderSurvey()">返回重试</button>
+        </div>
+      </div>`;
+  }
+}
+
+function resetSurvey() { answers = {}; curIdx = 0; renderSurvey(); }
+
+// ============ LOGIN ============
+function renderLogin() {
+  document.getElementById('page-login').innerHTML = `
+    <div class="login-card" style="animation:fadeUp .4s ease">
+      <div style="font-size:40px;margin-bottom:16px">🔐</div>
+      <h2 style="font-size:18px;font-weight:700;color:#2D2320;margin-bottom:6px">数据后台</h2>
+      <p style="font-size:13px;color:#8A7A72;margin-bottom:24px">输入管理密码查看问卷数据</p>
+      <input class="login-input" id="pwInput" type="password" placeholder="请输入密码" onkeydown="if(event.key==='Enter')tryLogin()">
+      <div id="loginErr" style="color:#e44;font-size:12px;margin-bottom:12px;display:none">密码错误，请重试</div>
+      <button class="btn btn-primary" style="width:100%" onclick="tryLogin()">进入后台</button>
+      <p style="font-size:11px;color:#8A7A72;margin-top:16px">默认密码：kaoyan2026</p>
+    </div>`;
+}
+
+function tryLogin() {
+  const pw = document.getElementById('pwInput').value;
+  if (pw === ADMIN_PASS) {
+    adminAuthed = true;
+    document.getElementById('page-login').classList.remove('active');
+    document.getElementById('page-admin').classList.add('active');
+    loadAdmin();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('pwInput').classList.add('error');
+    setTimeout(() => { document.getElementById('loginErr').style.display='none'; document.getElementById('pwInput').classList.remove('error'); }, 1500);
+  }
+}
+
+// ============ ADMIN ============
+async function loadAdmin() {
+  document.getElementById('page-admin').innerHTML = '<div style="text-align:center;padding:60px;color:#8A7A72">加载数据中...</div>';
+  const rows = await dbFetch();
+  allResponses = rows.map(r => ({...r.data, _time: r.created_at, _id: r.id}));
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const total = allResponses.length;
+  const today = allResponses.filter(r => { try { return new Date(r._time).toDateString() === new Date().toDateString(); } catch { return false; } }).length;
+
+  const q = QS.find(x => x.id === selectedQ);
+  const relevant = allResponses.filter(r => r[selectedQ] !== undefined);
+
+  let chartHtml = '';
+  if (q.type !== 'text') {
+    const counts = {};
+    q.opts.forEach(o => { counts[o] = 0; });
+    relevant.forEach(r => {
+      const v = r[selectedQ];
+      if (Array.isArray(v)) v.forEach(x => { counts[x] = (counts[x]||0)+1; });
+      else if (v) counts[v] = (counts[v]||0)+1;
+    });
+    const tot = relevant.length || 1;
+    chartHtml = q.opts.map((o,i) => {
+      const c = counts[o]||0;
+      const p = Math.round((c/tot)*100);
+      return `<div class="bar-row">
+        <div class="bar-head"><span class="bar-label">${o}</span><span class="bar-val" style="color:${COLORS[i%COLORS.length]}">${c}票 (${p}%)</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:linear-gradient(90deg,${COLORS[i%COLORS.length]},${COLORS[i%COLORS.length]}88)"></div></div>
+      </div>`;
+    }).join('');
+  } else {
+    const texts = allResponses.filter(r => r[selectedQ]);
+    chartHtml = texts.length === 0 ? '<div class="empty">暂无文本回答</div>' :
+      texts.map((r,i) => `<div class="text-answer" style="border-left-color:${COLORS[i%COLORS.length]}">
+        <div style="font-size:13px;color:#2D2320;line-height:1.6">${escHtml(r[selectedQ])}</div>
+        <div style="font-size:11px;color:#8A7A72;margin-top:6px">${r._time?new Date(r._time).toLocaleString('zh-CN'):''}</div>
+      </div>`).join('');
+  }
+
+  const recordsHtml = total === 0 ? '<div class="empty">暂无提交记录，等组员来填吧！</div>' :
+    allResponses.map((r,i) => {
+      const expanded = expandedRecord === i;
+      let detailHtml = '';
+      if (expanded) {
+        detailHtml = '<div class="record-detail">' + QS.filter(qq => qq.show(r) && r[qq.id] !== undefined).map(qq => {
+          const v = r[qq.id];
+          const d = Array.isArray(v) ? v.join('、') : v;
+          return `<div style="margin-bottom:8px"><div style="font-size:11px;color:#E8553A;font-weight:600">${qq.id} ${qq.label}</div><div style="font-size:12px;color:#2D2320;line-height:1.5">${escHtml(d)}</div></div>`;
+        }).join('') + '</div>';
+      }
+      return `<div class="record-card${expanded?' expanded':''}" onclick="toggleRecord(${i})">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:12px;font-weight:700;color:#E8553A">#${total-i}</span>
+          <span style="font-size:11px;color:#8A7A72">${r._time?new Date(r._time).toLocaleString('zh-CN'):''}</span>
+        </div>
+        <div style="font-size:12px;color:#8A7A72">
+          状态: <b style="color:#2D2320">${r.Q1||'-'}</b>
+          <span style="margin:0 6px;color:#F0E6E0">|</span>
+          年级: <b style="color:#2D2320">${r.Q2||'-'}</b>
+          <span style="margin:0 6px;color:#F0E6E0">|</span>
+          性别: <b style="color:#2D2320">${r.Q17||'-'}</b>
+        </div>
+        ${detailHtml}
+      </div>`;
+    }).join('');
+
+  document.getElementById('page-admin').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val">${total}</div><div class="stat-label">总提交</div></div>
+      <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val">${today}</div><div class="stat-label">今日</div></div>
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">${QS.length}</div><div class="stat-label">题目数</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-outline" style="flex:1;font-size:13px;padding:10px 0" onclick="loadAdmin()">🔄 刷新数据</button>
+      <button class="btn btn-primary" style="flex:1;font-size:13px;padding:10px 0" onclick="exportCSV()">📥 导出CSV</button>
+      <button class="btn btn-outline" style="font-size:13px;padding:10px 14px;color:#c44" id="clearBtn" onclick="confirmClear()">🗑</button>
+    </div>
+    <div class="q-selector">
+      <div style="font-size:13px;font-weight:600;color:#2D2320;margin-bottom:10px">选择题目查看统计</div>
+      <div class="q-pills">${QS.map(qq => `<button class="q-pill${selectedQ===qq.id?' active':''}" onclick="selectQ('${qq.id}')">${qq.id}</button>`).join('')}</div>
+    </div>
+    <div class="chart-card">
+      <div style="font-size:11px;color:#E8553A;font-weight:700;margin-bottom:6px">${q.id} · ${q.sec}</div>
+      <div style="font-size:15px;font-weight:600;color:#2D2320;line-height:1.5;margin-bottom:4px">${q.label}</div>
+      <div style="font-size:12px;color:#8A7A72;margin-bottom:16px">${q.type==='single'?'单选':q.type==='multi'?'多选':'文本'} · 共 ${relevant.length} 人作答</div>
+      ${chartHtml}
+    </div>
+    <div class="chart-card">
+      <div style="font-size:14px;font-weight:600;color:#2D2320;margin-bottom:14px">📋 全部提交记录</div>
+      <div class="records-list">${recordsHtml}</div>
+    </div>
+  `;
+}
+
+function selectQ(id) { selectedQ = id; renderAdmin(); }
+function toggleRecord(i) { expandedRecord = expandedRecord === i ? null : i; renderAdmin(); }
+
+function confirmClear() {
+  const btn = document.getElementById('clearBtn');
+  if (btn.dataset.confirm) {
+    dbClear().then(() => { allResponses = []; renderAdmin(); });
+  } else {
+    btn.dataset.confirm = '1';
+    btn.innerHTML = '确认清空';
+    btn.className = 'btn btn-danger';
+    btn.style.fontSize = '13px';
+    btn.style.padding = '10px 14px';
+    setTimeout(() => { btn.dataset.confirm = ''; btn.innerHTML = '🗑'; btn.className = 'btn btn-outline'; btn.style.color = '#c44'; }, 3000);
+  }
+}
+
+function exportCSV() {
+  const ids = QS.map(q => q.id);
+  const hdr = ['序号','提交时间',...ids.map(id => { const q = QS.find(x=>x.id===id); return id+' '+q.label; })];
+  const rows = allResponses.map((r,i) => [i+1, r._time?new Date(r._time).toLocaleString('zh-CN'):'',
+    ...ids.map(id => { const v=r[id]; if(!v)return''; if(Array.isArray(v))return v.join('、'); return v; })]);
+  const csv = [hdr,...rows].map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=u; a.download='问卷数据_'+new Date().toLocaleDateString('zh-CN')+'.csv'; a.click();
+  URL.revokeObjectURL(u);
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ============ INIT ============
+renderSurvey();
+</script>
+</body>
+</html>
